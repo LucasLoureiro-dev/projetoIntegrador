@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Operadores - Planta Industrial</title>
+
+  <!-- Bootstrap 5 CSS & Ícones -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <!-- React, ReactDOM e Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      background: linear-gradient(rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.9)),
+        url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1920&q=80')
+          no-repeat center center fixed;
+      background-size: cover;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .industrial-header {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      border-bottom: 5px solid #facc15;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-industrial {
+      background: rgba(30, 41, 59, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-industrial:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .form-control-industrial {
+      background-color: rgba(15, 23, 42, 0.85);
+      border: 1px solid #475569;
+      color: #fff;
+    }
+
+    .form-control-industrial:focus {
+      background-color: rgba(15, 23, 42, 0.98);
+      border-color: #f97316;
+      color: #fff;
+      box-shadow: 0 0 0 0.25rem rgba(249, 115, 22, 0.25);
+    }
+
+    .form-control-industrial::placeholder {
+      color: #94a3b8;
+    }
+
+    .hazard-stripe {
+      height: 8px;
+      background: repeating-linear-gradient(
+        45deg,
+        #facc15,
+        #facc15 15px,
+        #1e293b 15px,
+        #1e293b 30px
+      );
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const API_URL = "http://localhost:8080/usuarios";
+
+    function App() {
+      const [usuarios, setUsuarios] = useState([]);
+      const [carregando, setCarregando] = useState(false);
+
+      // Estados Cadastro
+      const [nomeCadastro, setNomeCadastro] = useState("");
+      const [cpfCadastro, setCpfCadastro] = useState("");
+      const [emailCadastro, setEmailCadastro] = useState("");
+      const [senhaCadastro, setSenhaCadastro] = useState("");
+      const [tipoCadastro, setTipoCadastro] = useState("1");
+
+      // Estados Busca
+      const [idBusca, setIdBusca] = useState("");
+      const [resultadoBusca, setResultadoBusca] = useState(null);
+
+      // Estados Atualização
+      const [idAtualizacao, setIdAtualizacao] = useState("");
+      const [nomeAtualizacao, setNomeAtualizacao] = useState("");
+      const [cpfAtualizacao, setCpfAtualizacao] = useState("");
+      const [emailAtualizacao, setEmailAtualizacao] = useState("");
+      const [senhaAtualizacao, setSenhaAtualizacao] = useState("");
+      const [tipoAtualizacao, setTipoAtualizacao] = useState("1");
+
+      // Estado Exclusão
+      const [idExclusao, setIdExclusao] = useState("");
+
+      // Alerta
+      const [alerta, setAlerta] = useState({ texto: "", tipo: "" });
+
+      const exibirAlerta = (texto, tipo = "success") => {
+        setAlerta({ texto, tipo });
+        setTimeout(() => {
+          setAlerta({ texto: "", tipo: "" });
+        }, 6000);
+      };
+
+      // 1. LISTAR USUÁRIOS (GET)
+      const listarUsuarios = async () => {
+        setCarregando(true);
+        try {
+          const resposta = await fetch(API_URL);
+          if (!resposta.ok) throw new Error(`Status ${resposta.status}`);
+          const dados = await resposta.json();
+          setUsuarios(dados);
+        } catch (erro) {
+          exibirAlerta("Erro ao conectar com o servidor da indústria.", "danger");
+        } finally {
+          setCarregando(false);
+        }
+      };
+
+      useEffect(() => {
+        listarUsuarios();
+      }, []);
+
+      // 2. CADASTRAR USUÁRIO (POST)
+      const handleCadastrar = async (e) => {
+        e.preventDefault();
+        const payload = {
+          nome: nomeCadastro,
+          cpf: String(cpfCadastro).padStart(11, "0").slice(0, 11),
+          email: emailCadastro,
+          senha: senhaCadastro,
+          id_tipo_usuario: Number(tipoCadastro),
+          idTipoUsuario: Number(tipoCadastro),
+        };
+
+        try {
+          const resposta = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!resposta.ok) {
+            const erroTexto = await resposta.text();
+            throw new Error(erroTexto || `Erro HTTP ${resposta.status}`);
+          }
+          setNomeCadastro("");
+          setCpfCadastro("");
+          setEmailCadastro("");
+          setSenhaCadastro("");
+          setTipoCadastro("1");
+          exibirAlerta("Usuário cadastrado com sucesso!", "success");
+          listarUsuarios();
+        } catch (erro) {
+          exibirAlerta(`Erro ao cadastrar: ${erro.message}`, "danger");
+        }
+      };
+
+      // 3. CONSULTAR USUÁRIO POR ID (GET)
+      const handleBuscar = async (e) => {
+        e.preventDefault();
+        try {
+          const resposta = await fetch(`${API_URL}/${idBusca}`);
+          if (!resposta.ok) throw new Error();
+          const usuario = await resposta.json();
+          setResultadoBusca(usuario);
+        } catch (erro) {
+          setResultadoBusca({ erro: "Usuário não encontrado!" });
+        }
+      };
+
+      // 4. ATUALIZAR USUÁRIO (PUT)
+      const handleAtualizar = async (e) => {
+        e.preventDefault();
+        const payload = {
+          id: Number(idAtualizacao),
+          nome: nomeAtualizacao,
+          cpf: String(cpfAtualizacao).padStart(11, "0").slice(0, 11),
+          email: emailAtualizacao,
+          senha: senhaAtualizacao,
+          id_tipo_usuario: Number(tipoAtualizacao),
+          idTipoUsuario: Number(tipoAtualizacao),
+        };
+
+        try {
+          const resposta = await fetch(`${API_URL}/${idAtualizacao}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!resposta.ok) {
+            const erroTexto = await resposta.text();
+            throw new Error(erroTexto || `Erro HTTP ${resposta.status}`);
+          }
+          setIdAtualizacao("");
+          setNomeAtualizacao("");
+          setCpfAtualizacao("");
+          setEmailAtualizacao("");
+          setSenhaAtualizacao("");
+          setTipoAtualizacao("1");
+          exibirAlerta("Usuário atualizado com sucesso!", "info");
+          listarUsuarios();
+        } catch (erro) {
+          exibirAlerta(`Erro ao atualizar: ${erro.message}`, "danger");
+        }
+      };
+
+      // 5. EXCLUIR USUÁRIO (DELETE)
+      const handleExcluir = async (e) => {
+        e.preventDefault();
+        try {
+          const resposta = await fetch(`${API_URL}/${idExclusao}`, {
+            method: "DELETE",
+          });
+          if (!resposta.ok) {
+            const erroTexto = await resposta.text();
+            throw new Error(erroTexto || `Erro HTTP ${resposta.status}`);
+          }
+          setIdExclusao("");
+          exibirAlerta("Usuário excluído!", "warning");
+          listarUsuarios();
+        } catch (erro) {
+          exibirAlerta(`Erro ao excluir: ${erro.message}`, "danger");
+        }
+      };
+
+      return (
+        <div className="pb-5">
+          {/* Cabeçalho Industrial */}
+          <header className="industrial-header py-4 mb-4">
+            <div className="container d-flex flex-column flex-md-row align-items-center justify-content-between">
+              <div className="d-flex align-items-center gap-3">
+                <i className="bi bi-gear-wide-connected fs-1 text-white"></i>
+                <div>
+                  <h1 className="h2 fw-bold mb-0 text-white text-uppercase">
+                    Gerenciamento de Usuários
+                  </h1>
+                  <small className="text-warning fw-semibold">
+                    <i className="bi bi-cpu-fill me-1"></i>
+                    Sistema Industrial • Controle de Operadores
+                  </small>
+                </div>
+              </div>
+              <span className="badge bg-dark text-warning fs-6 px-3 py-2 mt-3 mt-md-0 border border-warning">
+                <i className="bi bi-circle-fill text-success me-2"></i>
+                Planta Ativa
+              </span>
+            </div>
+          </header>
+
+          <div className="container">
+            {/* Alerta Dinâmico */}
+            {alerta.texto && (
+              <div className={`alert alert-${alerta.tipo} shadow fw-bold d-flex align-items-center`}>
+                <i className="bi bi-info-circle-fill me-2 fs-5"></i>
+                <div style={{ wordBreak: "break-word" }}>{alerta.texto}</div>
+              </div>
+            )}
+
+            <div className="row g-4">
+              {/* COLUNA ESQUERDA: Formulários */}
+              <div className="col-lg-5 d-flex flex-column gap-4">
+                
+                {/* CADASTRAR */}
+                <div className="card card-industrial text-white overflow-hidden">
+                  <div className="hazard-stripe"></div>
+                  <div className="card-body p-4">
+                    <h2 className="h5 fw-bold text-success mb-3">
+                      <i className="bi bi-person-plus-fill me-2"></i>
+                      Cadastrar Usuário
+                    </h2>
+                    <form onSubmit={handleCadastrar}>
+                      <div className="mb-2">
+                        <label className="form-label text-light mb-1">Nome:</label>
+                        <input
+                          type="text"
+                          className="form-control form-control-industrial"
+                          placeholder="Ex: Carlos Silva"
+                          value={nomeCadastro}
+                          onChange={(e) => setNomeCadastro(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="row g-2 mb-2">
+                        <div className="col-7">
+                          <label className="form-label text-light mb-1">CPF (11 dígitos):</label>
+                          <input
+                            type="text"
+                            maxLength="11"
+                            className="form-control form-control-industrial"
+                            placeholder="12345678900"
+                            value={cpfCadastro}
+                            onChange={(e) => setCpfCadastro(e.target.value.replace(/\D/g, ""))}
+                            required
+                          />
+                        </div>
+                        <div className="col-5">
+                          <label className="form-label text-light mb-1">ID Tipo Usuário:</label>
+                          <input
+                            type="number"
+                            min="1"
+                            className="form-control form-control-industrial"
+                            value={tipoCadastro}
+                            onChange={(e) => setTipoCadastro(e.target.value)}
+                            required
+                          />
+                        </div>
+                      </div>
+                      <div className="row g-2 mb-3">
+                        <div className="col-7">
+                          <label className="form-label text-light mb-1">E-mail:</label>
+                          <input
+                            type="email"
+                            className="form-control form-control-industrial"
+                            placeholder="carlos@industria.com"
+                            value={emailCadastro}
+                            onChange={(e) => setEmailCadastro(e.target.value)}
+                            required
+                          />
+                        </div>
+                        <div className="col-5">
+                          <label className="form-label text-light mb-1">Senha:</label>
+                          <input
+                            type="password"
+                            className="form-control form-control-industrial"
+                            placeholder="******"
+                            value={senhaCadastro}
+                            onChange={(e) => setSenhaCadastro(e.target.value)}
+                            required
+                          />
+                        </div>
+                      </div>
+                      <button type="submit" className="btn btn-success w-100 fw-bold">
+                        <i className="bi bi-check-circle me-2"></i>
+                        Cadastrar
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                {/* CONSULTAR */}
+                <div className="card card-industrial text-white border-top border-info border-4">
+                  <div className="card-body p-4">
+                    <h2 className="h5 fw-bold text-info mb-3">
+                      <i className="bi bi-search me-2"></i>
+                      Consultar Usuário
+                    </h2>
+                    <form onSubmit={handleBuscar} className="d-flex gap-2">
+                      <input
+                        type="number"
+                        className="form-control form-control-industrial"
+                        placeholder="ID do usuário"
+                        value={idBusca}
+                        onChange={(e) => setIdBusca(e.target.value)}
+                        required
+                      />
+                      <button type="submit" className="btn btn-info text-dark fw-bold px-4">
+                        Consultar
+                      </button>
+                    </form>
+
+                    {resultadoBusca && (
+                      <div className="mt-3 p-3 rounded bg-dark border border-info small">
+                        {resultadoBusca.erro ? (
+                          <span className="text-danger fw-semibold">{resultadoBusca.erro}</span>
+                        ) : (
+                          <div>
+                            <div><strong className="text-info">ID #{resultadoBusca.id}:</strong> {resultadoBusca.nome}</div>
+                            <div className="text-secondary mt-1">
+                              CPF: {resultadoBusca.cpf} | E-mail: {resultadoBusca.email} | Tipo: {resultadoBusca.id_tipo_usuario}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* ALTERAR */}
+                <div className="card card-industrial text-white border-top border-warning border-4">
+                  <div className="card-body p-4">
+                    <h2 className="h5 fw-bold text-warning mb-3">
+                      <i className="bi bi-pencil-square me-2"></i>
+                      Alterar Usuário
+                    </h2>
+                    <form onSubmit={handleAtualizar}>
+                      <div className="row g-2 mb-2">
+                        <div className="col-3">
+                          <label className="form-label text-light mb-1">ID:</label>
+                          <input
+                            type="number"
+                            className="form-control form-control-industrial"
+                            placeholder="ID"
+                            value={idAtualizacao}
+                            onChange={(e) => setIdAtualizacao(e.target.value)}
+                            required
+                          />
+                        </div>
+                        <div className="col-9">
+                          <label className="form-label text-light mb-1">Novo Nome:</label>
+                          <input
+                            type="text"
+                            className="form-control form-control-industrial"
+                            placeholder="Novo nome"
+                            value={nomeAtualizacao}
+                            onChange={(e) => setNomeAtualizacao(e.target.value)}
+                            required
+                          />
+                        </div>
+                      </div>
+                      <div className="row g-2 mb-2">
+                        <div className="col-7">
+                          <label className="form-label text-light mb-1">CPF (11 dígitos):</label>
+                          <input
+                            type="text"
+                            maxLength="11"
+                            className="form-control form-control-industrial"
+                            placeholder="CPF"
+                            value={cpfAtualizacao}
+                            onChange={(e) => setCpfAtualizacao(e.target.value.replace(/\D/g, ""))}
+                            required
+                          />
+                        </div>
+                        <div className="col-5">
+                          <label className="form-label text-light mb-1">ID Tipo:</label>
+                          <input
+                            type="number"
+                            min="1"
+                            className="form-control form-control-industrial"
+                            value={tipoAtualizacao}
+                            onChange={(e) => setTipoAtualizacao(e.target.value)}
+                            required
+                          />
+                        </div>
+                      </div>
+                      <div className="row g-2 mb-3">
+                        <div className="col-7">
+                          <label className="form-label text-light mb-1">E-mail:</label>
+                          <input
+                            type="email"
+                            className="form-control form-control-industrial"
+                            placeholder="E-mail"
+                            value={emailAtualizacao}
+                            onChange={(e) => setEmailAtualizacao(e.target.value)}
+                            required
+                          />
+                        </div>
+                        <div className="col-5">
+                          <label className="form-label text-light mb-1">Nova Senha:</label>
+                          <input
+                            type="password"
+                            className="form-control form-control-industrial"
+                            placeholder="******"
+                            value={senhaAtualizacao}
+                            onChange={(e) => setSenhaAtualizacao(e.target.value)}
+                            required
+                          />
+                        </div>
+                      </div>
+                      <button type="submit" className="btn btn-warning text-dark w-100 fw-bold">
+                        <i className="bi bi-arrow-repeat me-2"></i>
+                        Atualizar
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                {/* EXCLUIR */}
+                <div className="card card-industrial text-white border-top border-danger border-4">
+                  <div className="card-body p-4">
+                    <h2 className="h5 fw-bold text-danger mb-3">
+                      <i className="bi bi-trash3-fill me-2"></i>
+                      Excluir Usuário
+                    </h2>
+                    <form onSubmit={handleExcluir} className="d-flex gap-2">
+                      <input
+                        type="number"
+                        min="1"
+                        className="form-control form-control-industrial"
+                        placeholder="ID do usuário"
+                        value={idExclusao}
+                        onChange={(e) => setIdExclusao(e.target.value)}
+                        required
+                      />
+                      <button type="submit" className="btn btn-danger fw-bold px-4">
+                        Excluir
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+              </div>
+
+              {/* COLUNA DIREITA: Tabela */}
+              <div className="col-lg-7">
+                <div className="card card-industrial text-white h-100 border-top border-primary border-4">
+                  <div className="card-body p-4 d-flex flex-column">
+                    <div className="d-flex justify-content-between align-items-center mb-4">
+                      <div>
+                        <h2 className="h4 fw-bold text-white mb-0">
+                          <i className="bi bi-people-fill text-warning me-2"></i>
+                          Usuários Cadastrados
+                        </h2>
+                        <small className="text-secondary">
+                          Total na linha: <strong className="text-white">{usuarios.length}</strong>
+                        </small>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={listarUsuarios}
+                        className="btn btn-outline-warning fw-bold"
+                        disabled={carregando}
+                      >
+                        <i className="bi bi-arrow-clockwise me-2"></i>
+                        {carregando ? "Atualizando..." : "Atualizar Listagem"}
+                      </button>
+                    </div>
+
+                    <div className="table-responsive flex-grow-1">
+                      <table className="table table-dark table-hover align-middle border-secondary">
+                        <thead className="table-active text-warning">
+                          <tr>
+                            <th>ID</th>
+                            <th>Operador</th>
+                            <th>CPF / Tipo</th>
+                            <th className="text-end">Ações</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {usuarios.length === 0 ? (
+                            <tr>
+                              <td colSpan="4" className="text-center py-5 text-secondary">
+                                <i className="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Nenhum usuário encontrado.
+                              </td>
+                            </tr>
+                          ) : (
+                            usuarios.map((usuario) => (
+                              <tr key={usuario.id}>
+                                <td>
+                                  <span className="badge bg-warning text-dark fs-6">
+                                    #{usuario.id}
+                                  </span>
+                                </td>
+                                <td>
+                                  <div className="fw-semibold">{usuario.nome}</div>
+                                  <small className="text-secondary">{usuario.email}</small>
+                                </td>
+                                <td>
+                                  <div className="small">CPF: {usuario.cpf}</div>
+                                  <span className="badge bg-secondary">Tipo {usuario.id_tipo_usuario}</span>
+                                </td>
+                                <td className="text-end">
+                                  <button
+                                    className="btn btn-sm btn-outline-info me-2"
+                                    title="Preencher para editar"
+                                    onClick={() => {
+                                      setIdAtualizacao(usuario.id);
+                                      setNomeAtualizacao(usuario.nome);
+                                      setCpfAtualizacao(String(usuario.cpf ?? ""));
+                                      setEmailAtualizacao(usuario.email ?? "");
+                                      setTipoAtualizacao(usuario.id_tipo_usuario ?? "1");
+                                    }}
+                                  >
+                                    <i className="bi bi-pencil"></i>
+                                  </button>
+                                  <button
+                                    className="btn btn-sm btn-outline-danger"
+                                    title="Preencher para excluir"
+                                    onClick={() => setIdExclusao(usuario.id)}
+                                  >
+                                    <i className="bi bi-trash"></i>
+                                  </button>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
