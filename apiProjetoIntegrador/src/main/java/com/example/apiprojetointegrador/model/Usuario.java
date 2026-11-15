@@ -11,30 +11,30 @@ import jakarta.persistence.Table;
 public class Usuario {
      @Id
      @GeneratedValue(strategy = GenerationType.IDENTITY)
-     private long id_usuario;
+     private Long id_usuario;
      private String nome_usuario;
-     private int cpf;
+     // CPF tem 11 dígitos e não cabe em int (máx. 2.147.483.647); String também preserva zeros à esquerda
+     private String cpf;
      private String email;
-     private int id_tipo_usuario;
+     private Integer id_tipo_usuario;
 
      public Usuario(){
 
      }
 
-
-     public Usuario (long id, String nome, int cpf, String email, int id_tipo_usuario){
-          this.id_usuario = id_usuario;
-          this.nome_usuario = nome_usuario;
+     public Usuario (Long id, String nome, String cpf, String email, Integer id_tipo_usuario){
+          this.id_usuario = id;
+          this.nome_usuario = nome;
           this.cpf = cpf;
           this.email = email;
           this.id_tipo_usuario = id_tipo_usuario;
      }
 
-      public int getId_tipo_usuario() {
+      public Integer getId_tipo_usuario() {
            return id_tipo_usuario;
       }
 
-      public void setId_tipo_usuario(int id_tipo_usuario) {
+      public void setId_tipo_usuario(Integer id_tipo_usuario) {
            this.id_tipo_usuario = id_tipo_usuario;
       }
 
@@ -46,11 +46,11 @@ public class Usuario {
            this.email = email;
       }
 
-      public int getCpf() {
+      public String getCpf() {
            return cpf;
       }
 
-      public void setCpf(int cpf) {
+      public void setCpf(String cpf) {
            this.cpf = cpf;
       }
 
@@ -59,14 +59,14 @@ public class Usuario {
       }
 
       public void setNome(String nome) {
-           this.nome_usuario = nome_usuario;
+           this.nome_usuario = nome;
       }
 
-      public long getId() {
+      public Long getId() {
            return id_usuario;
       }
 
-      public void setId(long id) {
-           this.id_usuario = id_usuario;
+      public void setId(Long id) {
+           this.id_usuario = id;
       }
  }
