@@ -13,21 +13,22 @@ public class Usuario {
      @GeneratedValue(strategy = GenerationType.IDENTITY)
      private Long id_usuario;
      private String nome_usuario;
-     // CPF tem 11 dígitos e não cabe em int (máx. 2.147.483.647); String também preserva zeros à esquerda
      private String cpf;
      private String email;
      private Integer id_tipo_usuario;
+     private String senha;
 
      public Usuario(){
 
      }
 
-     public Usuario (Long id, String nome, String cpf, String email, Integer id_tipo_usuario){
+     public Usuario (Long id, String nome, String cpf, String email, Integer id_tipo_usuario, String senha){
           this.id_usuario = id;
           this.nome_usuario = nome;
           this.cpf = cpf;
           this.email = email;
           this.id_tipo_usuario = id_tipo_usuario;
+          this.senha = senha;
      }
 
       public Integer getId_tipo_usuario() {
@@ -43,7 +44,7 @@ public class Usuario {
       }
 
       public void setEmail(String email) {
-           this.email = email;
+           this.email = email.trim();
       }
 
       public String getCpf() {
@@ -51,7 +52,7 @@ public class Usuario {
       }
 
       public void setCpf(String cpf) {
-           this.cpf = cpf;
+           this.cpf = cpf.trim();
       }
 
       public String getNome() {
@@ -59,7 +60,7 @@ public class Usuario {
       }
 
       public void setNome(String nome) {
-           this.nome_usuario = nome;
+           this.nome_usuario = nome.trim();
       }
 
       public Long getId() {
@@ -68,5 +69,12 @@ public class Usuario {
 
       public void setId(Long id) {
            this.id_usuario = id;
+      }
+
+      public String getSenha(){
+         return senha;
+      }
+      public void setSenha(String senha){
+         this.senha = senha.trim();
       }
  }
