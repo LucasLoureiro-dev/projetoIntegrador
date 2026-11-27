@@ -22,7 +22,7 @@ public class MaquinaController {
     }
 
     @GetMapping("/{id_maquina}")
-    public Maquina buscarPorId(@PathVariable Long id_maquina){
+    public Maquina buscarPorId(@PathVariable("id_maquina") Long id_maquina){
 
         return repository.findById(id_maquina).orElse(null);
     }
@@ -33,13 +33,13 @@ public class MaquinaController {
     }
 
     @PutMapping("/{id_maquina}")
-    public Maquina atualizar(@PathVariable Long id_maquina, @RequestBody Maquina maquina){
+    public Maquina atualizar(@PathVariable("id_maquina") Long id_maquina, @RequestBody Maquina maquina){
         maquina.setId_maquina(id_maquina);
         return repository.save(maquina);
     }
 
     @DeleteMapping("/{id_maquina}")
-    public void deleteById(@PathVariable Long id_maquina){
+    public void deleteById(@PathVariable("id_maquina") Long id_maquina){
         repository.deleteById(id_maquina);
     }
 

@@ -23,7 +23,7 @@ public class PecaController {
     }
 
     @GetMapping("/{id_registro}")
-    public Peca buscarPorId(@PathVariable Long id_registro){
+    public Peca buscarPorId(@PathVariable("id_registro") Long id_registro){
 
         return repository.findById(id_registro).orElse(null);
     }
@@ -34,13 +34,13 @@ public class PecaController {
     }
 
     @PutMapping("/{id_registro}")
-    public Peca atualizar(@PathVariable Long id_registro, @RequestBody Peca peca){
+    public Peca atualizar(@PathVariable("id_registro") Long id_registro, @RequestBody Peca peca){
         peca.setId_registro(id_registro);
         return repository.save(peca);
     }
 
     @DeleteMapping("/{id_registro}")
-    public void deleteById(@PathVariable Long id_registro){
+    public void deleteById(@PathVariable("id_registro") Long id_registro){
         repository.deleteById(id_registro);
     }
 

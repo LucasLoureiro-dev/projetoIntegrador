@@ -23,7 +23,7 @@ public class ProducaoController {
     }
 
     @GetMapping("/{id_producao}")
-    public Producao buscarPorId(@PathVariable Long id_producao){
+    public Producao buscarPorId(@PathVariable("id_producao") Long id_producao){
 
         return repository.findById(id_producao).orElse(null);
     }
@@ -34,13 +34,13 @@ public class ProducaoController {
     }
 
     @PutMapping("/{id_producao}")
-    public Producao atualizar(@PathVariable Long id_producao, @RequestBody Producao producao){
+    public Producao atualizar(@PathVariable("id_producao") Long id_producao, @RequestBody Producao producao){
         producao.setId_producao(id_producao);
         return repository.save(producao);
     }
 
     @DeleteMapping("/{id_producao}")
-    public void deleteById(@PathVariable Long id_producao){
+    public void deleteById(@PathVariable("id_producao") Long id_producao){
         repository.deleteById(id_producao);
     }
 
