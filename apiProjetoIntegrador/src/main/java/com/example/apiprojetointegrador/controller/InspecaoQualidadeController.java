@@ -23,7 +23,7 @@ public class InspecaoQualidadeController {
     }
 
     @GetMapping("/{id_inspecao}")
-    public InspecaoQualidade listarPorId(@PathVariable long id_inspecao){
+    public InspecaoQualidade listarPorId(@PathVariable("id_inspecao") long id_inspecao){
         return repository.findById(id_inspecao).orElse(null);
     }
 
@@ -32,13 +32,13 @@ public class InspecaoQualidadeController {
         return repository.save(inspecaoQualidade);
     }
     @PutMapping("/{id_inspecao}")
-    public InspecaoQualidade atualizar(@PathVariable Long id_inspecao, @RequestBody InspecaoQualidade inspecaoQualidade){
+    public InspecaoQualidade atualizar(@PathVariable("id_inspecao") Long id_inspecao, @RequestBody InspecaoQualidade inspecaoQualidade){
         inspecaoQualidade.setId_inspecao(id_inspecao);
         return repository.save(inspecaoQualidade);
     }
 
     @DeleteMapping("/{id_inspecao}")
-    public void deletar(@PathVariable Long id_inspecao) {
+    public void deletar(@PathVariable("id_inspecao") Long id_inspecao) {
         repository.deleteById(id_inspecao);
 
     }

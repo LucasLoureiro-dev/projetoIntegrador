@@ -24,6 +24,9 @@ public class UsuarioController {
         return repository.findAll();
 
     }
+    @GetMapping("/{id_usuario}")
+    public Usuario buscarPorId(@PathVariable("id_usuario") long id_usuario) {return repository.findById(id_usuario).orElse(null);}
+
 
     @PostMapping
     public Usuario criar(@RequestBody Usuario usuario){
@@ -32,16 +35,14 @@ public class UsuarioController {
 
     @PutMapping("/{id_usuario}")
     public Usuario atualizar(
-            @PathVariable Long id_usuario,
+            @PathVariable("id_usuario") Long id_usuario,
             @RequestBody Usuario usuario) {
         usuario.setId(id_usuario);
         return repository.save(usuario);
     }
     @DeleteMapping("/{id_usuario}")
-    public void excluir(@PathVariable Long id_usuario) {repository.deleteById(id_usuario); }
+    public void excluir(@PathVariable("id_usuario") Long id_usuario) {repository.deleteById(id_usuario); }
 
-    @GetMapping("/{id_usuario}")
-    public Usuario buscarPorId(@PathVariable long id_usuario) {return repository.findById(id_usuario).orElse(null);}
 
 
 }
