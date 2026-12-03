@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: ./apiProjetoIntegrador
+    container_name: projeto-integrador-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: ${DB_URL}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./monitor-injecao_spmruru
+    container_name: projeto-integrador-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_DESTINO: http://backend:8080
+    depends_on:
+      - backend
+    restart: unless-stopped
