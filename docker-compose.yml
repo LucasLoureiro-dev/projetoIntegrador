@@ -1,5 +1,6 @@
 services:
   backend:
+    image: ${DOCKER_USERNAME}/projeto-integrador-backend:latest
     build:
       context: ./apiProjetoIntegrador
     container_name: projeto-integrador-backend
@@ -13,6 +14,7 @@ services:
     restart: unless-stopped
 
   frontend:
+    image: ${DOCKER_USERNAME}/projeto-integrador-frontend:latest
     build:
       context: ./monitor-injecao_spmruru
     container_name: projeto-integrador-frontend
