@@ -40,6 +40,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+    
       - name: Copiar docker-compose.yml para a EC2
         uses: appleboy/scp-action@v0.1.7
         with:
