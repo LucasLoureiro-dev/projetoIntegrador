@@ -1,0 +1,73 @@
+name: Build and Deploy to EC2
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  build-and-push:
+    name: Build e Push das Imagens
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Login no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build e Push Backend
+        uses: docker/build-push-action@v5
+        with:
+          context: ./apiProjetoIntegrador
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/projeto-integrador-backend:latest
+
+      - name: Build e Push Frontend
+        uses: docker/build-push-action@v5
+        with:
+          context: ./monitor-injecao_spmruru
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/projeto-integrador-frontend:latest
+
+  deploy:
+    name: Deploy na AWS EC2
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Copiar docker-compose.yml para a EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "docker-compose.yml"
+          target: "~/projeto-integrador"
+
+      - name: Configurar .env e subir containers na EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~/projeto-integrador
+
+            # Cria o arquivo .env usado pelo docker-compose.yml
+            cat << 'EOF' > .env
+            DOCKER_USERNAME=${{ secrets.DOCKER_USERNAME }}
+            DB_URL=${{ secrets.DB_URL }}
+            DB_USERNAME=${{ secrets.DB_USERNAME }}
+            DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+            EOF
+
+            # Autentica no Docker Hub e atualiza os containers
+            echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+            docker compose pull
+            docker compose up -d --remove-orphans
+            docker image prune -f
